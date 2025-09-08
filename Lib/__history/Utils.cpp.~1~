@@ -1,0 +1,82 @@
+//---------------------------------------------------------------------------
+
+#pragma hdrstop
+
+#include "Utils.h"
+#include <iostream>
+//---------------------------------------------------------------------------
+#pragma package(smart_init)
+
+int Utils::GetNeighbors(int x, int y, int width, int height, Point outNeighbors[4])
+{
+	int count = 0;
+
+	if (x > 0) {
+		outNeighbors[count].x = x - 1;
+		outNeighbors[count].y = y;
+		count++;
+	}
+	if (x < width - 1) {
+		outNeighbors[count].x = x + 1;
+		outNeighbors[count].y = y;
+		count++;
+	}
+	if (y > 0) {
+		outNeighbors[count].x = x;
+		outNeighbors[count].y = y - 1;
+		count++;
+	}
+	if (y < height - 1) {
+		outNeighbors[count].x = x;
+		outNeighbors[count].y = y + 1;
+		count++;
+	}
+
+	return count;
+}
+
+int Utils::FindConnectedCubes(int x, int y, int level, Cube* field[5][5], Point outGroup[25], bool visited[5][5])
+{
+	int count = 0;
+
+	struct StackItem { int x; int y; };
+	StackItem stack[25];
+	int stackSize = 0;
+
+	stack[stackSize].x = x;
+	stack[stackSize].y = y;
+	stackSize++;
+
+	visited[x][y] = true;
+
+	while (stackSize > 0)
+	{
+		stackSize--;
+		StackItem current = stack[stackSize];
+
+		outGroup[count].x = current.x;
+		outGroup[count].y = current.y;
+		count++;
+
+		Point neighbors[4];
+		int nCount = GetNeighbors(current.x, current.y, 5, 5, neighbors);
+
+		for (int i = 0; i < nCount; ++i)
+		{
+			int nx = neighbors[i].x;
+			int ny = neighbors[i].y;
+
+			if (!visited[nx][ny] && field[nx][ny] != NULL &&
+				field[nx][ny]->GetLevel() == level)
+			{
+				stack[stackSize].x = nx;
+				stack[stackSize].y = ny;
+				stackSize++;
+
+				visited[nx][ny] = true;
+			}
+		}
+	}
+
+	return count;
+}

@@ -1,0 +1,147 @@
+//---------------------------------------------------------------------------
+
+#pragma hdrstop
+
+#include "GameManager.h"
+#include "Utils.h"
+#include "Game.h"
+//---------------------------------------------------------------------------
+#pragma package(smart_init)
+
+using namespace MyGame;
+
+GameManager::GameManager(GameField* gameField)
+{
+	field = gameField;
+	score = 0;
+	currentCubeLevel = 1;
+}
+
+GameManager::~GameManager() {}
+
+int GameManager::GetScore() const
+{
+	return score;
+}
+
+int GameManager::GetCurrentCubeLevel() const
+{
+	return currentCubeLevel;
+}
+
+void GameManager::SetCurrentCubeLevel(int level)
+{
+	currentCubeLevel = level;
+}
+
+bool GameManager::IsLevelUnlocked(int level) const
+{
+	for (int x = 0; x < 5; ++x)
+		for (int y = 0; y < 5; ++y)
+		{
+			Cube* cube = field->GetCube(x, y);
+			if (cube && cube->GetLevel() >= level)
+				return true;
+		}
+    return level <= 3; // уровни 1Ц3 всегда доступны
+}
+
+bool GameManager::PlaceCurrentCube(int x, int y)
+{
+	if (!field->IsEmpty(x, y))
+        return false;
+
+	int level = GenerateCubeLevel();
+	FormGame->DrawCubeOnPaintBox2(level); // вызов отрисовки кубика
+	Cube* newCube = new Cube(level);
+	field->PlaceCube(x, y, newCube);
+	return true;
+}
+
+int GameManager::CheckAndMerge()
+{
+    bool merged = false;
+    int gainedScore = 0;
+
+    bool visited[5][5] = { false };
+    MyGame::Point group[25];  // <-- €вное указание пространства имЄн
+
+	Cube* (*cubeField)[5] = field->GetField();
+
+    for (int x = 0; x < 5; ++x)
+	{
+        for (int y = 0; y < 5; ++y)
+        {
+            if (!visited[x][y])
+            {
+				Cube* cube = cubeField[x][y];
+                if (cube)
+                {
+                    int lvl = cube->GetLevel();
+                    int count = MyGame::Utils::FindConnectedCubes(x, y, lvl, cubeField, group, visited);
+
+                    if (count >= 3)
+                    {
+						merged = true;
+						for (int i = 0; i < count; ++i)
+                        {
+                            gainedScore += lvl;
+                            field->RemoveCube(group[i].x, group[i].y);
+                        }
+
+						Cube* higherCube = new Cube(lvl + 1);
+                        field->PlaceCube(group[0].x, group[0].y, higherCube);
+                    }
+				}
+			}
+        }
+	}
+
+	score += gainedScore;
+    UpdateCurrentCubeLevel();
+
+	return merged ? gainedScore : 0;
+}
+
+bool GameManager::HasFreeCells() const
+{
+	for (int x = 0; x < 5; ++x)
+		for (int y = 0; y < 5; ++y)
+			if (field->IsEmpty(x, y))
+				return true;
+	return false;
+}
+
+void GameManager::UpdateCurrentCubeLevel()
+{
+	for (int lvl = 4; lvl <= 6; ++lvl)
+	{
+		if (!IsLevelUnlocked(lvl))
+		{
+			if (currentCubeLevel >= lvl)
+				currentCubeLevel = lvl - 1;
+		}
+	}
+}
+
+void GameManager::ResetGame()
+{
+	field->ClearField();
+	score = 0;
+	currentCubeLevel = 1;
+}
+
+int GameManager::GenerateCubeLevel()
+{
+	int maxLevel = 3; // стартовый максимум
+
+	for (int lvl = 4; lvl <= 6; ++lvl)
+	{
+		if (IsLevelUnlocked(lvl))
+			maxLevel = lvl;
+	}
+
+	return 1 + rand() % maxLevel;
+}
+
+

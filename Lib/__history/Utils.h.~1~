@@ -1,0 +1,26 @@
+//---------------------------------------------------------------------------
+
+#ifndef UtilsH
+#define UtilsH
+//---------------------------------------------------------------------------
+
+#include "Cube.h"
+
+struct Point
+{
+    int x;
+    int y;
+};
+
+namespace Utils
+{
+    const int MAX_GROUP_SIZE = 25;
+
+    // Получить 4 соседние клетки
+    int GetNeighbors(int x, int y, int width, int height, Point outNeighbors[4]);
+
+    // Найти соединённые кубики одного уровня, результат в массиве outGroup
+    int FindConnectedCubes(int x, int y, int level, Cube* field[5][5], Point outGroup[25], bool visited[5][5]);
+}
+
+#endif

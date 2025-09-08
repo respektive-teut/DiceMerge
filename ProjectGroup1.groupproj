@@ -1,0 +1,36 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{4DA11C71-AB6F-41AA-A22F-0EDD4DE1B2BB}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="Cubes.cbproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="Cubes">
+        <MSBuild Projects="Cubes.cbproj"/>
+    </Target>
+    <Target Name="Cubes:Clean">
+        <MSBuild Projects="Cubes.cbproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Cubes:Make">
+        <MSBuild Projects="Cubes.cbproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="Cubes"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="Cubes:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="Cubes:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

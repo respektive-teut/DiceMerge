@@ -1,0 +1,21 @@
+//---------------------------------------------------------------------------
+
+#ifndef GameH
+#define GameH
+//---------------------------------------------------------------------------
+#include <System.Classes.hpp>
+#include <Vcl.Controls.hpp>
+#include <Vcl.StdCtrls.hpp>
+#include <Vcl.Forms.hpp>
+//---------------------------------------------------------------------------
+class TFormGame : public TForm
+{
+__published:	// IDE-managed Components
+private:	// User declarations
+public:		// User declarations
+	__fastcall TFormGame(TComponent* Owner);
+};
+//---------------------------------------------------------------------------
+extern PACKAGE TFormGame *FormGame;
+//---------------------------------------------------------------------------
+#endif

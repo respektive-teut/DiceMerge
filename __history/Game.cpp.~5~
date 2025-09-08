@@ -1,0 +1,170 @@
+//---------------------------------------------------------------------------
+
+#include <vcl.h>
+#pragma hdrstop
+
+#include "Game.h"
+//---------------------------------------------------------------------------
+#pragma package(smart_init)
+#pragma resource "*.dfm"
+TFormGame *FormGame;
+//---------------------------------------------------------------------------
+__fastcall TFormGame::TFormGame(TComponent* Owner)
+	: TForm(Owner)
+{
+}
+//---------------------------------------------------------------------------
+void __fastcall TFormGame::FormCreate(TObject *Sender)
+{
+	field = new GameField();
+	manager = new GameManager(field);
+	PaintBox1->Width = field->GetWidth() * CELL_SIZE;
+	PaintBox1->Height = field->GetHeight() * CELL_SIZE;
+	LabelScore->Caption = "Очки: 0";
+	DrawCubeOnPaintBox2(manager->GetNextCubeLevel());
+
+   //	PaintBox1->OnMouseMove = PaintBox1MouseMove;
+}
+//---------------------------------------------------------------------------
+void __fastcall TFormGame::PaintBox1Paint(TObject *Sender)
+{
+	DrawField();
+}
+//---------------------------------------------------------------------------
+
+void TFormGame::DrawField()
+{
+	const int CELL_SIZE = 60;  // размер клетки, подстрой под свой размер
+	TCanvas *canvas = PaintBox1->Canvas;
+
+	// Очистка всего игрового поля
+	canvas->Brush->Color = clWhite;
+	canvas->FillRect(PaintBox1->ClientRect);
+
+	// Параметры квадрата внутри клетки (чтобы были отступы)
+	const int margin = 5;
+
+	// Настраиваем шрифт для чисел
+    canvas->Font->Size = 16;
+	canvas->Font->Style = TFontStyles() << fsBold;
+	canvas->Font->Color = clBlack;
+
+    for (int x = 0; x < field->GetWidth(); ++x)
+	{
+        for (int y = 0; y < field->GetHeight(); ++y)
+		{
+			int px = x * CELL_SIZE;
+			int py = y * CELL_SIZE;
+
+			// Рисуем границу клетки
+			canvas->Pen->Color = clGray;
+            canvas->Brush->Style = bsClear;
+            canvas->Rectangle(px, py, px + CELL_SIZE, py + CELL_SIZE);
+
+            Cube* cube = field->GetCube(x, y);
+			if (cube)
+			{
+				int level = cube->GetLevel();
+
+				// Определяем цвет кубика так же, как в DrawCubeOnPaintBox2
+				TColor cubeColor;
+				switch (level)
+				{
+					case 1: cubeColor = clSkyBlue; break;
+					case 2: cubeColor = clLime; break;
+					case 3: cubeColor = clYellow; break;
+					case 4: cubeColor = clFuchsia; break;
+					case 5: cubeColor = clAqua; break;
+					case 6: cubeColor = clRed; break;
+                    default: cubeColor = clGray; break;
+				}
+
+                // Квадрат внутри клетки с отступом margin
+				TRect rect = Rect(px + margin, py + margin, px + CELL_SIZE - margin, py + CELL_SIZE - margin);
+				canvas->Brush->Color = cubeColor;
+				canvas->Brush->Style = bsSolid;
+				canvas->FillRect(rect);
+
+				// Рисуем номер кубика по центру квадрата
+				AnsiString text = IntToStr(level);
+				int textWidth = canvas->TextWidth(text);
+				int textHeight = canvas->TextHeight(text);
+				int textX = px + (CELL_SIZE - textWidth) / 2;
+				int textY = py + (CELL_SIZE - textHeight) / 2;
+				canvas->TextOut(textX, textY, text);
+			}
+		}
+	}
+}
+
+void __fastcall TFormGame::PaintBox1MouseDown(TObject *Sender, TMouseButton Button,
+		  TShiftState Shift, int X, int Y)
+{
+	int cx = X / CELL_SIZE;
+    int cy = Y / CELL_SIZE;
+
+	if (manager->PlaceCurrentCube(cx, cy))
+	{
+		int earned = manager->CheckAndMerge();
+        LabelScore->Caption = "Очки: " + IntToStr(manager->GetScore());
+		PaintBox1->Repaint();
+		DrawCubeOnPaintBox2(manager->GetNextCubeLevel());
+
+        if (!manager->HasFreeCells())
+		{
+			ShowMessage("Игра окончена! Очки: " + IntToStr(manager->GetScore()));
+		}
+	}
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFormGame::ButtonExitClick(TObject *Sender)
+{
+
+	ShowMessage("Счёт сохранён: " + IntToStr(manager->GetScore()));
+	Close();
+
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFormGame::DrawCubeOnPaintBox2(int level)
+{
+	TCanvas *canvas = PaintBox2->Canvas;
+	canvas->Brush->Color = clWhite;
+	canvas->FillRect(PaintBox2->ClientRect); // очистка
+
+	// Цвет по уровню
+	TColor cubeColor;
+	switch (level)
+	{
+		case 1: cubeColor = clSkyBlue; break;
+		case 2: cubeColor = clLime; break;
+		case 3: cubeColor = clYellow; break;
+		case 4: cubeColor = clFuchsia; break;
+		case 5: cubeColor = clAqua; break;
+		case 6: cubeColor = clRed; break;
+		default: cubeColor = clGray; break;
+	}
+
+	// Рисуем квадрат в центре PaintBox2
+	TRect rect = Rect(20, 20, PaintBox2->Width - 20, PaintBox2->Height - 20);
+	canvas->Brush->Color = cubeColor;
+	canvas->FillRect(rect);
+
+	// Рисуем номинал (число) в центре
+	canvas->Font->Color = clBlack;
+	canvas->Font->Size = 24;
+	canvas->Font->Style = TFontStyles() << fsBold;
+
+	AnsiString text = IntToStr(level);
+	int textWidth = canvas->TextWidth(text);
+	int textHeight = canvas->TextHeight(text);
+	int centerX = (PaintBox2->Width - textWidth) / 2;
+	int centerY = (PaintBox2->Height - textHeight) / 2;
+
+	canvas->TextOut(centerX, centerY, text);
+
+}
+
+
+

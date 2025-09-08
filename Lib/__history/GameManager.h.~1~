@@ -1,0 +1,34 @@
+//---------------------------------------------------------------------------
+
+#ifndef GameManagerH
+#define GameManagerH
+//---------------------------------------------------------------------------
+#include "GameField.h"
+
+class GameManager
+{
+private:
+    GameField* field;
+    int score;
+    int currentCubeLevel;
+
+    bool IsLevelUnlocked(int level) const;
+
+public:
+    GameManager(GameField* gameField);
+    ~GameManager();
+
+    int GetScore() const;
+    int GetCurrentCubeLevel() const;
+    void SetCurrentCubeLevel(int level);
+
+    bool PlaceCurrentCube(int x, int y); // ставим кубик, если возможно
+    int CheckAndMerge(); // объединение + возврат очков
+
+    bool HasFreeCells() const;
+    void UpdateCurrentCubeLevel(); // проверка доступных уровней
+
+    void ResetGame();
+};
+
+#endif
